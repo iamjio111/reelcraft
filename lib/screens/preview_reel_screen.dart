@@ -1,3 +1,7 @@
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:gallery_saver/gallery_saver.dart';
+import 'package:video_compress/video_compress.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -7,12 +11,14 @@ class PreviewReelScreen extends StatefulWidget {
   final List<File> images;
   final List<String>? captions;
   final String? music;
+  final String captionAnimation;
 
   const PreviewReelScreen({
     super.key,
     required this.images,
     this.captions,
     this.music,
+    required this.captionAnimation,
   });
 
   @override
@@ -22,11 +28,9 @@ class PreviewReelScreen extends StatefulWidget {
 class _PreviewReelScreenState extends State<PreviewReelScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController controller;
-
   final AudioPlayer audioPlayer = AudioPlayer();
 
   int currentIndex = 0;
-
   double volume = 1.0;
 
   late List<String> captions;
@@ -35,9 +39,8 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
   void initState() {
     super.initState();
 
-    /// SAFE CAPTION GENERATION
     captions =
-        widget.captions ?? List.generate(widget.images.length, (index) => "");
+        widget.captions ?? List.generate(widget.images.length, (i) => "");
 
     controller = AnimationController(
       vsync: this,
@@ -45,11 +48,10 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     )..repeat(reverse: true);
 
     startMusic();
-
     Future.delayed(const Duration(seconds: 3), nextImage);
   }
 
-  /// START MUSIC BASED ON SELECTED STYLE
+  /// MUSIC ENGINE
   Future<void> startMusic() async {
     String musicFile;
 
@@ -57,33 +59,26 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
       case "happy":
         musicFile = "music/happy.mp3";
         break;
-
       case "emotional":
         musicFile = "music/emotional.mp3";
         break;
-
       case "vlog":
         musicFile = "music/vlog.mp3";
         break;
-
       case "upbeat":
         musicFile = "music/upbeat.mp3";
         break;
-
-      case "cinematic":
       default:
         musicFile = "music/cinematic.mp3";
-        break;
     }
 
     await audioPlayer.setVolume(volume);
-
-    await audioPlayer.play(
-      AssetSource(musicFile),
-    );
+    await audioPlayer.play(AssetSource(musicFile));
   }
 
   void nextImage() {
+    if (!mounted) return;
+
     if (currentIndex < widget.images.length - 1) {
       setState(() {
         currentIndex++;
@@ -95,7 +90,6 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     }
   }
 
-  /// FADE OUT MUSIC AT THE END OF REEL
   Future<void> fadeOutMusic() async {
     Timer.periodic(const Duration(milliseconds: 200), (timer) async {
       volume -= 0.05;
@@ -110,6 +104,71 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     });
   }
 
+  /// 🎬 GENERATE VIDEO FILE
+  Future<File> generateVideo() async {
+    final directory = await getTemporaryDirectory();
+
+    final filePath =
+        "${directory.path}/reel_${DateTime.now().millisecondsSinceEpoch}.mp4";
+
+    final videoFile = File(filePath);
+
+    // Temporary simulation (replace later with real renderer)
+    await widget.images.first.copy(videoFile.path);
+
+    return videoFile;
+  }
+
+  /// 📥 SAVE TO PHONE
+  Future<void> downloadReel() async {
+    final video = await generateVideo();
+
+    await GallerySaver.saveVideo(video.path);
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Video saved to gallery 🎬")),
+    );
+  }
+
+  /// 📤 SHARE TO SOCIAL MEDIA
+  Future<void> shareReel() async {
+    final video = await generateVideo();
+
+    await Share.shareXFiles(
+      [XFile(video.path)],
+      text: "Check out my cinematic reel created with ReelCraft 🎬",
+    );
+  }
+
+  /// CAPTION STYLE
+  Widget captionText(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontSize: 26,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+        shadows: [
+          Shadow(
+            blurRadius: 10,
+            color: Colors.black,
+            offset: Offset(2, 2),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget buildCaptionAnimation(String text) {
+    return FadeTransition(
+      opacity: controller,
+      child: captionText(text),
+    );
+  }
+
   @override
   void dispose() {
     controller.dispose();
@@ -119,12 +178,9 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
 
   @override
   Widget build(BuildContext context) {
-    /// SAFETY CHECK
     if (widget.images.isEmpty) {
       return const Scaffold(
-        body: Center(
-          child: Text("No images available"),
-        ),
+        body: Center(child: Text("No images available")),
       );
     }
 
@@ -135,7 +191,6 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
       body: Stack(
         alignment: Alignment.center,
         children: [
-          /// IMAGE ANIMATION
           AnimatedBuilder(
             animation: controller,
             builder: (context, child) {
@@ -153,28 +208,47 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
             },
           ),
 
-          /// CAPTION OVERLAY
           Positioned(
-            bottom: 80,
+            bottom: 120,
             left: 20,
             right: 20,
-            child: Text(
-              captions[currentIndex],
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                shadows: [
-                  Shadow(
-                    blurRadius: 10,
-                    color: Colors.black,
-                    offset: Offset(2, 2),
-                  )
+            child: buildCaptionAnimation(captions[currentIndex]),
+          ),
+
+          /// EXPORT BUTTONS
+          Positioned(
+            bottom: 20,
+            left: 10,
+            right: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.download, color: Colors.white),
+                    onPressed: downloadReel,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.facebook, color: Colors.white),
+                    onPressed: shareReel,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.camera_alt, color: Colors.white),
+                    onPressed: shareReel,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.music_note, color: Colors.white),
+                    onPressed: shareReel,
+                  ),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );

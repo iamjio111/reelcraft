@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "398436238432",
+    "project_id": "reelcraft-529fd",
+    "storage_bucket": "reelcraft-529fd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398436238432:android:472237cf8376ffd88def05",
+        "android_client_info": {
+          "package_name": "com.jio.cinematic_reel_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmP9VYjDp-zadLA9P9Y7X8iHZAhlC74b4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
