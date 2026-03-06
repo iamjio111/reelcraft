@@ -1,3 +1,4 @@
+import '../services/ai_director_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:gallery_saver/gallery_saver.dart';
@@ -35,6 +36,12 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
 
   late List<String> captions;
 
+  /// AI GENERATED SCENES
+  List<dynamic> aiScenes = [];
+
+  /// GENERATED VIDEO CACHE
+  File? renderedVideo;
+
   @override
   void initState() {
     super.initState();
@@ -48,7 +55,25 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     )..repeat(reverse: true);
 
     startMusic();
+
+    /// LOAD AI CAPTIONS
+    loadAIScenes();
+
     Future.delayed(const Duration(seconds: 3), nextImage);
+  }
+
+  /// AI DIRECTOR CALL
+  Future<void> loadAIScenes() async {
+    try {
+      final scenes =
+          await AIDirectorService.generateScenes("Auto generated reel story");
+
+      setState(() {
+        aiScenes = scenes;
+      });
+    } catch (e) {
+      debugPrint("AI Director failed: $e");
+    }
   }
 
   /// MUSIC ENGINE
@@ -61,12 +86,14 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
         break;
       case "emotional":
         musicFile = "music/emotional.mp3";
+      case "palagi":
+        musicFile = "music/palagi.mp3";
         break;
       case "vlog":
         musicFile = "music/vlog.mp3";
         break;
       case "upbeat":
-        musicFile = "music/upbeat.mp3";
+        musicFile = "music/rain.mp3";
         break;
       default:
         musicFile = "music/cinematic.mp3";
@@ -106,6 +133,10 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
 
   /// 🎬 GENERATE VIDEO FILE
   Future<File> generateVideo() async {
+    if (renderedVideo != null) {
+      return renderedVideo!;
+    }
+
     final directory = await getTemporaryDirectory();
 
     final filePath =
@@ -113,33 +144,54 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
 
     final videoFile = File(filePath);
 
-    // Temporary simulation (replace later with real renderer)
+    /// TEMPORARY SIMULATION
     await widget.images.first.copy(videoFile.path);
 
-    return videoFile;
+    /// COMPRESS VIDEO
+    final MediaInfo? compressed = await VideoCompress.compressVideo(
+      videoFile.path,
+      quality: VideoQuality.MediumQuality,
+      deleteOrigin: false,
+    );
+
+    renderedVideo = File(compressed?.path ?? videoFile.path);
+
+    return renderedVideo!;
   }
 
-  /// 📥 SAVE TO PHONE
+  /// 📥 SAVE TO PHONE STORAGE
   Future<void> downloadReel() async {
-    final video = await generateVideo();
+    try {
+      final video = await generateVideo();
 
-    await GallerySaver.saveVideo(video.path);
+      await GallerySaver.saveVideo(video.path);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Video saved to gallery 🎬")),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Reel saved to gallery 🎬")),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Save failed: $e")),
+      );
+    }
   }
 
   /// 📤 SHARE TO SOCIAL MEDIA
   Future<void> shareReel() async {
-    final video = await generateVideo();
+    try {
+      final video = await generateVideo();
 
-    await Share.shareXFiles(
-      [XFile(video.path)],
-      text: "Check out my cinematic reel created with ReelCraft 🎬",
-    );
+      await Share.shareXFiles(
+        [XFile(video.path)],
+        text: "Created with ReelCraft 🎬",
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Share failed: $e")),
+      );
+    }
   }
 
   /// CAPTION STYLE
@@ -169,10 +221,24 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     );
   }
 
+  /// GET AI CAPTION FOR CURRENT IMAGE
+  String getCurrentCaption() {
+    if (aiScenes.isNotEmpty && currentIndex < aiScenes.length) {
+      return aiScenes[currentIndex]['caption'];
+    }
+
+    if (currentIndex < captions.length) {
+      return captions[currentIndex];
+    }
+
+    return "";
+  }
+
   @override
   void dispose() {
     controller.dispose();
     audioPlayer.dispose();
+    VideoCompress.dispose();
     super.dispose();
   }
 
@@ -208,11 +274,12 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
             },
           ),
 
+          /// AI GENERATED CAPTION
           Positioned(
             bottom: 120,
             left: 20,
             right: 20,
-            child: buildCaptionAnimation(captions[currentIndex]),
+            child: buildCaptionAnimation(getCurrentCaption()),
           ),
 
           /// EXPORT BUTTONS
@@ -229,18 +296,25 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
+                  /// DOWNLOAD BUTTON
                   IconButton(
                     icon: const Icon(Icons.download, color: Colors.white),
                     onPressed: downloadReel,
                   ),
+
+                  /// FACEBOOK SHARE
                   IconButton(
                     icon: const Icon(Icons.facebook, color: Colors.white),
                     onPressed: shareReel,
                   ),
+
+                  /// INSTAGRAM SHARE
                   IconButton(
                     icon: const Icon(Icons.camera_alt, color: Colors.white),
                     onPressed: shareReel,
                   ),
+
+                  /// MUSIC SHARE
                   IconButton(
                     icon: const Icon(Icons.music_note, color: Colors.white),
                     onPressed: shareReel,
