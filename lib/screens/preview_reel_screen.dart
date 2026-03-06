@@ -1,8 +1,10 @@
+import '../services/firebase_render_service.dart';
 import '../services/ai_director_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:gallery_saver/gallery_saver.dart';
 import 'package:video_compress/video_compress.dart';
+import 'package:ffmpeg_kit_flutter_min_gpl/ffmpeg_kit.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -86,6 +88,7 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
         break;
       case "emotional":
         musicFile = "music/emotional.mp3";
+        break;
       case "palagi":
         musicFile = "music/palagi.mp3";
         break;
@@ -131,7 +134,7 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     });
   }
 
-  /// 🎬 GENERATE VIDEO FILE
+  /// 🎬 GENERATE VIDEO FILE FROM IMAGES
   Future<File> generateVideo() async {
     if (renderedVideo != null) {
       return renderedVideo!;
@@ -139,22 +142,28 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
 
     final directory = await getTemporaryDirectory();
 
-    final filePath =
+    final framesDir = Directory("${directory.path}/frames");
+
+    if (!framesDir.existsSync()) {
+      framesDir.createSync(recursive: true);
+    }
+
+    /// COPY IMAGES INTO FRAME SEQUENCE
+    for (int i = 0; i < widget.images.length; i++) {
+      final newPath = "${framesDir.path}/img_$i.jpg";
+      await widget.images[i].copy(newPath);
+    }
+
+    final outputPath =
         "${directory.path}/reel_${DateTime.now().millisecondsSinceEpoch}.mp4";
 
-    final videoFile = File(filePath);
+    /// EACH IMAGE = 3 SECONDS
+    final command =
+        "-y -framerate 1/3 -i ${framesDir.path}/img_%d.jpg -c:v libx264 -r 30 -pix_fmt yuv420p $outputPath";
 
-    /// TEMPORARY SIMULATION
-    await widget.images.first.copy(videoFile.path);
+    await FFmpegKit.execute(command);
 
-    /// COMPRESS VIDEO
-    final MediaInfo? compressed = await VideoCompress.compressVideo(
-      videoFile.path,
-      quality: VideoQuality.MediumQuality,
-      deleteOrigin: false,
-    );
-
-    renderedVideo = File(compressed?.path ?? videoFile.path);
+    renderedVideo = File(outputPath);
 
     return renderedVideo!;
   }
@@ -221,7 +230,7 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
     );
   }
 
-  /// GET AI CAPTION FOR CURRENT IMAGE
+  /// GET AI CAPTION
   String getCurrentCaption() {
     if (aiScenes.isNotEmpty && currentIndex < aiScenes.length) {
       return aiScenes[currentIndex]['caption'];
@@ -296,25 +305,25 @@ class _PreviewReelScreenState extends State<PreviewReelScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  /// DOWNLOAD BUTTON
+                  /// DOWNLOAD
                   IconButton(
                     icon: const Icon(Icons.download, color: Colors.white),
                     onPressed: downloadReel,
                   ),
 
-                  /// FACEBOOK SHARE
+                  /// FACEBOOK
                   IconButton(
                     icon: const Icon(Icons.facebook, color: Colors.white),
                     onPressed: shareReel,
                   ),
 
-                  /// INSTAGRAM SHARE
+                  /// INSTAGRAM
                   IconButton(
                     icon: const Icon(Icons.camera_alt, color: Colors.white),
                     onPressed: shareReel,
                   ),
 
-                  /// MUSIC SHARE
+                  /// MUSIC
                   IconButton(
                     icon: const Icon(Icons.music_note, color: Colors.white),
                     onPressed: shareReel,
