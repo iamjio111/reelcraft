@@ -41,12 +41,15 @@ dependencies:
   image_gallery_saver: ^2.0.3
   share_plus: ^7.2.2
   video_editor: ^3.0.0
-  firebase_core: 2.24.0
-  firebase_storage: 11.5.0
   gallery_saver: ^2.3.2
   video_compress: ^3.1.2
   http: ^0.13.6
-  ffmpeg_kit_flutter_min_gpl: ^6.0.3
+  firebase_core: ^2.27.0
+  firebase_storage: ^11.6.6
+  cloud_functions: ^4.6.6
+  reorderables: ^0.6.0
+
+
 
 
 
@@ -84,6 +87,9 @@ flutter:
     - assets/music/vlog.mp3
     - assets/music/rain.mp3
     - assets/music/palagi.mp3
+    - assets/images/creator_bg.png
+    - assets/images/travel.png
+    - assets/images/food.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

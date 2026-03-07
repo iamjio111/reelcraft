@@ -1,15 +1,23 @@
-import 'screens/upload_images_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/project_setup_page.dart';
 import 'screens/reel_editor_page.dart';
-import 'screens/upload_images_screen.dart'; // <-- NEW IMPORT
+import 'screens/upload_images_screen.dart';
 
-void main() {
-  runApp(ReelCraftApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
+  await Firebase.initializeApp();
+
+  runApp(const ReelCraftApp());
 }
 
 class ReelCraftApp extends StatelessWidget {
+  const ReelCraftApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

@@ -1,12 +1,17 @@
 buildscript {
     ext.kotlin_version = '1.9.22'
+
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
+        // Kotlin plugin
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+
+        // Firebase Google Services plugin
+        classpath 'com.google.gms:google-services:4.3.15'
     }
 }
 
@@ -18,10 +23,9 @@ allprojects {
 }
 
 rootProject.buildDir = '../build'
+
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
-}
-subprojects {
     project.evaluationDependsOn(':app')
 }
 

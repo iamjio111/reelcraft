@@ -66,3 +66,6 @@ repositories {
 flutter {
     source '../..'
 }
+
+// 🔥 REQUIRED FOR FIREBASE
+apply plugin: 'com.google.gms.google-services'
