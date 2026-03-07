@@ -1,299 +1,328 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'reel_editor_page.dart';
+import 'package:video_player/video_player.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late VideoPlayerController backgroundController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    backgroundController =
+        VideoPlayerController.asset('assets/videos/background.mp4')
+          ..setLooping(true)
+          ..setVolume(0)
+          ..initialize().then((_) {
+            backgroundController.play();
+            if (mounted) setState(() {});
+          });
+  }
+
+  @override
+  void dispose() {
+    backgroundController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
-          /// BACKGROUND IMAGE
-          Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage("assets/images/creator_bg.png"),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-
-          /// DARK OVERLAY
-          Container(
-            color: Colors.black.withOpacity(0.55),
-          ),
-
-          /// MAIN CONTENT
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
-
-                  /// APP TITLE
-                  const Center(
-                    child: Column(
-                      children: [
-                        Text(
-                          "ReelCraft",
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          "by Jio",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
+          /// BACKGROUND VIDEO
+          Positioned.fill(
+            child: backgroundController.value.isInitialized
+                ? FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: backgroundController.value.size.width,
+                      height: backgroundController.value.size.height,
+                      child: VideoPlayer(backgroundController),
                     ),
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  /// CREATE NEW REEL BUTTON (GLASS STYLE)
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ReelEditorPage(),
-                        ),
-                      );
-                    },
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(25),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 22,
-                            horizontal: 20,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(25),
-
-                            /// Glass gradient
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF7F5AF0).withOpacity(0.35),
-                                const Color(0xFF4CC9F0).withOpacity(0.35),
-                              ],
-                            ),
-
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.25),
-                            ),
-
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(.35),
-                                blurRadius: 20,
-                                spreadRadius: 2,
-                              )
-                            ],
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.movie_creation_outlined,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 12),
-                              Text(
-                                "Create New Reel",
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  /// TOOLS ROW
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _toolCard(context, Icons.play_circle, "Templates", () {
-                        Navigator.pushNamed(context, "/templates");
-                      }),
-                      _toolCard(context, Icons.folder, "Drafts", () {
-                        Navigator.pushNamed(context, "/drafts");
-                      }),
-                      _toolCard(context, Icons.auto_awesome, "AI Tools", () {
-                        Navigator.pushNamed(context, "/aiTools");
-                      }),
-                    ],
-                  ),
-
-                  const SizedBox(height: 40),
-
-                  /// RECENT PROJECTS
-                  const Text(
-                    "Recent Projects",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Row(
-                    children: [
-                      /// PROJECT CARD 1
-                      Expanded(
-                        child: _projectCard(
-                          "assets/images/travel.png",
-                          "Travel Reel",
-                          "0:28",
-                        ),
-                      ),
-
-                      const SizedBox(width: 15),
-
-                      /// PROJECT CARD 2
-                      Expanded(
-                        child: _projectCard(
-                          "assets/images/food.png",
-                          "Food Vlog",
-                          "0:21",
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 30),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// TOOL CARD
-  Widget _toolCard(
-    BuildContext context,
-    IconData icon,
-    String title,
-    VoidCallback tap,
-  ) {
-    return GestureDetector(
-      onTap: tap,
-      child: Column(
-        children: [
-          Container(
-            height: 70,
-            width: 70,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.15),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Icon(icon, color: Colors.white, size: 30),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(color: Colors.white),
-          )
-        ],
-      ),
-    );
-  }
-
-  /// CINEMATIC PROJECT CARD
-  Widget _projectCard(String image, String title, String duration) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        children: [
-          /// IMAGE
-          Image.asset(
-            image,
-            height: 150,
-            width: double.infinity,
-            fit: BoxFit.cover,
+                  )
+                : Container(color: Colors.black),
           ),
 
           /// DARK GRADIENT
-          Container(
-            height: 150,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Colors.black.withOpacity(.7), Colors.transparent],
-              ),
-            ),
-          ),
-
-          /// PLAY ICON
-          const Center(
-            child: Icon(
-              Icons.play_circle_fill,
-              color: Colors.white70,
-              size: 40,
-            ),
-          ),
-
-          /// TITLE
-          Positioned(
-            bottom: 10,
-            left: 10,
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-
-          /// DURATION BADGE
-          Positioned(
-            bottom: 10,
-            right: 10,
+          Positioned.fill(
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6,
-                vertical: 2,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(.7),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                duration,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.transparent,
+                    Colors.black54,
+                  ],
                 ),
               ),
             ),
           ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 30),
+
+                /// TITLE
+                const Text(
+                  "ReelCraft",
+                  style: TextStyle(
+                    fontSize: 33,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                const Text(
+                  "by Jio",
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                /// CREATE REEL BUTTON
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(35),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(35),
+                          color: Colors.white.withOpacity(.10),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(.35),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.movie_creation_outlined,
+                                color: Colors.white),
+                            SizedBox(width: 10),
+                            Text(
+                              "Create New Reel",
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                /// TOOL BUTTONS
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _HomeTool(Icons.play_circle_fill, "Templates"),
+                    _HomeTool(Icons.folder, "Drafts"),
+                    _HomeTool(Icons.auto_awesome, "AI Tools"),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+
+                /// RECENT PROJECTS TITLE
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Recent Projects",
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                /// SCROLLABLE RECENT PROJECTS
+                SizedBox(
+                  height: 120,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    children: const [
+                      _ProjectCard(
+                        video: "assets/videos/anime.mp4",
+                        title: "Anime Reel",
+                      ),
+                      SizedBox(width: 14),
+                      _ProjectCard(
+                        video: "assets/videos/car.mp4",
+                        title: "Car Reel",
+                      ),
+                      SizedBox(width: 14),
+                      _ProjectCard(
+                        video: "assets/videos/train.mp4",
+                        title: "Train Reel",
+                      ),
+                      SizedBox(width: 14),
+                      _ProjectCard(
+                        video: "assets/videos/dance.mp4",
+                        title: "Dance Reel",
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _HomeTool extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _HomeTool(this.icon, this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 65,
+          height: 65,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: Colors.white.withOpacity(.15),
+            border: Border.all(color: Colors.white30),
+          ),
+          child: Icon(icon, color: Colors.white, size: 30),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: const TextStyle(color: Colors.white)),
+      ],
+    );
+  }
+}
+
+class _ProjectCard extends StatefulWidget {
+  final String video;
+  final String title;
+
+  const _ProjectCard({
+    required this.video,
+    required this.title,
+  });
+
+  @override
+  State<_ProjectCard> createState() => _ProjectCardState();
+}
+
+class _ProjectCardState extends State<_ProjectCard> {
+  late VideoPlayerController controller;
+  bool playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = VideoPlayerController.asset(widget.video)
+      ..setLooping(true)
+      ..initialize().then((_) {
+        if (mounted) setState(() {});
+      });
+  }
+
+  void togglePlay() {
+    if (playing) {
+      controller.pause();
+    } else {
+      controller.play();
+    }
+
+    setState(() {
+      playing = !playing;
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: togglePlay,
+      child: Container(
+        width: 100,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white54),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(
+            children: [
+              controller.value.isInitialized
+                  ? FittedBox(
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: controller.value.size.width,
+                        height: controller.value.size.height,
+                        child: VideoPlayer(controller),
+                      ),
+                    )
+                  : Container(color: Colors.black),
+              if (!playing)
+                const Center(
+                  child: Icon(
+                    Icons.play_circle_fill,
+                    size: 35,
+                    color: Colors.white,
+                  ),
+                ),
+              Positioned(
+                bottom: 6,
+                left: 8,
+                child: Text(
+                  widget.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

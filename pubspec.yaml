@@ -48,6 +48,7 @@ dependencies:
   firebase_storage: ^11.6.6
   cloud_functions: ^4.6.6
   reorderables: ^0.6.0
+  provider: ^6.1.2
 
 
 
@@ -90,6 +91,12 @@ flutter:
     - assets/images/creator_bg.png
     - assets/images/travel.png
     - assets/images/food.png
+    - assets/videos/background.mp4
+    - assets/videos/anime.mp4
+    - assets/videos/train.mp4
+    - assets/videos/car.mp4
+    - assets/videos/dance.mp4
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

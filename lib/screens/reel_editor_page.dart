@@ -13,7 +13,6 @@ class ReelEditorPage extends StatefulWidget {
 
 class _ReelEditorPageState extends State<ReelEditorPage> {
   final ImagePicker picker = ImagePicker();
-  final TextEditingController titleController = TextEditingController();
 
   List<File> images = [];
 
@@ -45,78 +44,16 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-
-    /// 3 IMAGES PER ROW
-    double itemSize = (screenWidth - 80) / 3;
-
     return Scaffold(
-      appBar: AppBar(title: const Text("Reel Editor")),
+      appBar: AppBar(
+        title: const Text("Reel Editor"),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// GRADIENT HERO HEADER
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF7B61FF),
-                    Color(0xFF4FC3F7),
-                  ],
-                ),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Create Cinematic Reel",
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    "Add images and arrange scenes",
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            /// REEL TITLE
-            const Text(
-              "Reel Title",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            TextField(
-              controller: titleController,
-              decoration: InputDecoration(
-                hintText: "Enter reel title (optional)",
-                filled: true,
-                fillColor: Colors.white.withOpacity(.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            /// SCENES
+            /// SCENES TITLE
             const Text(
               "Scenes",
               style: TextStyle(
@@ -127,49 +64,56 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
 
             const SizedBox(height: 16),
 
-            /// ADD IMAGE BUTTON
-            GestureDetector(
-              onTap: pickImages,
-              child: Container(
-                width: itemSize,
-                height: itemSize,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.white.withOpacity(.05),
-                ),
-                child: const Icon(Icons.add, size: 30),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            /// DRAGGABLE SCENE GRID (3 PER ROW)
-            ReorderableWrap(
-              spacing: 10,
-              runSpacing: 10,
-              onReorder: (oldIndex, newIndex) {
-                setState(() {
-                  final item = images.removeAt(oldIndex);
-                  images.insert(newIndex, item);
-                });
-              },
-              children: images.map((img) {
-                return Container(
-                  key: ValueKey(img.path),
-                  width: itemSize,
-                  height: itemSize,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.file(
-                      img,
-                      fit: BoxFit.cover,
+            /// HORIZONTAL TIMELINE
+            SizedBox(
+              height: 110,
+              child: ReorderableWrap(
+                scrollDirection: Axis.horizontal,
+                spacing: 12,
+                runSpacing: 12,
+                onReorder: (oldIndex, newIndex) {
+                  setState(() {
+                    final item = images.removeAt(oldIndex);
+                    images.insert(newIndex, item);
+                  });
+                },
+                children: [
+                  /// ADD IMAGE BUTTON
+                  GestureDetector(
+                    key: const ValueKey("add_button"),
+                    onTap: pickImages,
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: Colors.white.withOpacity(.05),
+                        border: Border.all(color: Colors.white12),
+                      ),
+                      child: const Icon(Icons.add, size: 30),
                     ),
                   ),
-                );
-              }).toList(),
+
+                  /// SCENE THUMBNAILS
+                  ...images.map((img) {
+                    return Container(
+                      key: ValueKey(img.path),
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.file(
+                          img,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ],
+              ),
             ),
 
             const SizedBox(height: 40),
