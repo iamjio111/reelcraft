@@ -1,16 +1,15 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'preview_reel_screen.dart';
 
 class SceneScriptScreen extends StatefulWidget {
   final List<File> images;
-  final String? music;
+  final String music;
   final String captionAnimation;
 
   const SceneScriptScreen({
     super.key,
     required this.images,
-    this.music,
+    required this.music,
     required this.captionAnimation,
   });
 
@@ -19,132 +18,133 @@ class SceneScriptScreen extends StatefulWidget {
 }
 
 class _SceneScriptScreenState extends State<SceneScriptScreen> {
-  int currentIndex = 0;
-  late List<TextEditingController> captionControllers;
-
-  @override
-  void initState() {
-    super.initState();
-
-    captionControllers = List.generate(
-      widget.images.length,
-      (_) => TextEditingController(),
-    );
-  }
+  int currentScene = 0;
+  final TextEditingController captionController = TextEditingController();
 
   void nextScene() {
-    if (currentIndex < widget.images.length - 1) {
+    if (currentScene < widget.images.length - 1) {
       setState(() {
-        currentIndex++;
+        currentScene++;
+        captionController.clear();
       });
     }
   }
 
   void previousScene() {
-    if (currentIndex > 0) {
+    if (currentScene > 0) {
       setState(() {
-        currentIndex--;
+        currentScene--;
+        captionController.clear();
       });
     }
   }
 
-  void goToPreview() {
-    final captions =
-        captionControllers.map((controller) => controller.text).toList();
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PreviewReelScreen(
-          images: widget.images,
-          captions: captions,
-          music: widget.music,
-          captionAnimation: widget.captionAnimation,
-        ),
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    for (var controller in captionControllers) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final image = widget.images[currentIndex];
-
     return Scaffold(
+      backgroundColor: const Color(0xFF0B0B0F),
       appBar: AppBar(
-        title: const Text("Write Scene Captions"),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const BackButton(color: Colors.white),
       ),
-      body: Column(
-        children: [
-          /// IMAGE PREVIEW
-          Expanded(
-            flex: 5,
-            child: Image.file(
-              image,
-              fit: BoxFit.cover,
+      body: SafeArea(
+        child: Column(
+          children: [
+            /// IMAGE PREVIEW
+            SizedBox(
+              height: 280,
               width: double.infinity,
-            ),
-          ),
-
-          /// SCENE COUNTER
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              "Scene ${currentIndex + 1} / ${widget.images.length}",
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+              child: Image.file(
+                widget.images[currentScene],
+                fit: BoxFit.cover,
               ),
             ),
-          ),
 
-          /// CAPTION INPUT
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: captionControllers[currentIndex],
-              maxLines: 3,
-              decoration: const InputDecoration(
-                hintText: "Write caption for this scene...",
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          /// NAVIGATION BUTTONS
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              /// PREVIOUS
-              ElevatedButton(
-                onPressed: previousScene,
-                child: const Text("Previous"),
-              ),
-
-              /// NEXT OR PREVIEW
-              currentIndex == widget.images.length - 1
-                  ? ElevatedButton(
-                      onPressed: goToPreview,
-                      child: const Text("Preview Reel"),
-                    )
-                  : ElevatedButton(
-                      onPressed: nextScene,
-                      child: const Text("Next"),
+            /// CONTENT AREA
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    /// SCENE INDICATOR
+                    Text(
+                      "Scene ${currentScene + 1} / ${widget.images.length}",
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-            ],
-          ),
 
-          const SizedBox(height: 20),
-        ],
+                    const SizedBox(height: 20),
+
+                    /// CAPTION BOX
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF14141B),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: TextField(
+                        controller: captionController,
+                        maxLines: 4,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: const InputDecoration(
+                          hintText: "Write caption for this scene...",
+                          hintStyle: TextStyle(color: Colors.white54),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.all(20),
+                        ),
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    /// NAVIGATION BUTTONS
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: previousScene,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1C1C22),
+                              foregroundColor: Colors.white70,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: const Text("Previous"),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: nextScene,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFB6FF00),
+                              foregroundColor: Colors.black,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: const Text(
+                              "Next",
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
