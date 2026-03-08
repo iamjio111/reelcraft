@@ -18,10 +18,9 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
 
   List<File> images = [];
 
-  String selectedMusic = "Cinematic";
+  String selectedMusic = "";
   String playingMusic = "";
 
-  /// MUSIC LIBRARY
   final Map<String, String> musicLibrary = {
     "Cinematic": "assets/music/cinematic.mp3",
     "Happy": "assets/music/happy.mp3",
@@ -41,8 +40,8 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
     }
   }
 
-  /// PLAY OR PAUSE MUSIC
-  void toggleMusic(String name) async {
+  /// PLAY / PAUSE MUSIC
+  void previewMusic(String name) async {
     String path = musicLibrary[name]!;
 
     if (playingMusic == name) {
@@ -58,6 +57,12 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
 
     setState(() {
       playingMusic = name;
+    });
+  }
+
+  /// SELECT MUSIC
+  void selectMusic(String name) {
+    setState(() {
       selectedMusic = name;
     });
   }
@@ -66,6 +71,13 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
     if (images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please add images first")),
+      );
+      return;
+    }
+
+    if (selectedMusic.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select music")),
       );
       return;
     }
@@ -91,23 +103,32 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Reel Editor")),
+      backgroundColor: const Color(0xFF0B0B0F),
+      appBar: AppBar(
+        title: const Text("Reel Editor"),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// SCENES
+            /// SCENES TITLE
             const Text(
               "Scenes",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
 
             const SizedBox(height: 16),
 
-            /// SCENE TIMELINE
+            /// SCENE STRIP
             SizedBox(
-              height: 110,
+              height: 90,
               child: ReorderableWrap(
                 scrollDirection: Axis.horizontal,
                 spacing: 12,
@@ -123,31 +144,31 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
                     key: const ValueKey("add"),
                     onTap: pickImages,
                     child: Container(
-                      width: 100,
-                      height: 100,
+                      width: 80,
+                      height: 80,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: Colors.white.withOpacity(.05),
+                        color: const Color(0xFF14141B),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.add, size: 30),
+                      child: const Icon(Icons.add, color: Colors.white),
                     ),
                   ),
 
-                  /// SCENE IMAGES
+                  /// IMAGE THUMBNAILS
                   ...images.map((img) {
                     return Container(
                       key: ValueKey(img.path),
-                      width: 100,
-                      height: 100,
+                      width: 80,
+                      height: 80,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(14),
                         child: Image.file(img, fit: BoxFit.cover),
                       ),
                     );
-                  }).toList(),
+                  })
                 ],
               ),
             ),
@@ -156,60 +177,67 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
 
             /// MUSIC TITLE
             const Text(
-              "Music Style",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              "Music",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
             /// SCROLLABLE MUSIC LIST
             Expanded(
               child: ListView(
                 children: musicLibrary.keys.map((music) {
-                  bool selected = selectedMusic == music;
-                  bool playing = playingMusic == music;
+                  bool selected = music == selectedMusic;
+                  bool playing = music == playingMusic;
 
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedMusic = music;
-                      });
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: selected
-                            ? const LinearGradient(
-                                colors: [
-                                  Color(0xFF7B61FF),
-                                  Color(0xFF4FC3F7),
-                                ],
-                              )
-                            : null,
-                        border: Border.all(color: Colors.white12),
-                      ),
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF14141B),
+                      borderRadius: BorderRadius.circular(12),
+                      border: selected
+                          ? Border.all(color: const Color(0xFFB6FF00), width: 2)
+                          : null,
+                    ),
+                    child: SizedBox(
+                      height: 36,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            music,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: selected ? Colors.white : Colors.white70,
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            iconSize: 18,
+                            icon: Icon(
+                              playing ? Icons.pause : Icons.play_arrow,
+                              color: Colors.white,
+                            ),
+                            onPressed: () => previewMusic(music),
+                          ),
+                          Expanded(
+                            child: Text(
+                              music,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(
-                              playing ? Icons.pause_circle : Icons.play_circle,
-                              size: 28,
-                            ),
-                            onPressed: () => toggleMusic(music),
-                          )
+                          selected
+                              ? const Icon(Icons.check,
+                                  color: Color(0xFFB6FF00), size: 18)
+                              : IconButton(
+                                  padding: EdgeInsets.zero,
+                                  iconSize: 18,
+                                  icon: const Icon(
+                                    Icons.radio_button_unchecked,
+                                    color: Colors.white54,
+                                  ),
+                                  onPressed: () => selectMusic(music),
+                                ),
                         ],
                       ),
                     ),
@@ -225,23 +253,18 @@ class _ReelEditorPageState extends State<ReelEditorPage> {
               onTap: goNext,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 18),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(25),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF7B61FF),
-                      Color(0xFF4FC3F7),
-                    ],
-                  ),
+                  color: const Color(0xFFB6FF00),
                 ),
                 child: const Center(
                   child: Text(
                     "Continue",
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Colors.black,
                     ),
                   ),
                 ),
