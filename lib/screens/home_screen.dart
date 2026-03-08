@@ -1,6 +1,11 @@
+import '../widgets/recent_projects_strip.dart';
+import '../widgets/video_background.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+
+import '../controllers/home_controller.dart';
+import '../models/reel_project.dart';
+import 'project_setup_page.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,45 +15,29 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late VideoPlayerController backgroundController;
+  final HomeController homeController = HomeController();
 
-  @override
-  void initState() {
-    super.initState();
-
-    backgroundController =
-        VideoPlayerController.asset('assets/videos/background.mp4')
-          ..setLooping(true)
-          ..setVolume(0)
-          ..initialize().then((_) {
-            backgroundController.play();
-            if (mounted) setState(() {});
-          });
-  }
-
-  @override
-  void dispose() {
-    backgroundController.dispose();
-    super.dispose();
+  void openCreateReel() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ProjectSetupPage(),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    List<ReelProject> projects = homeController.getRecentProjects();
+
     return Scaffold(
       body: Stack(
         children: [
           /// BACKGROUND VIDEO
-          Positioned.fill(
-            child: backgroundController.value.isInitialized
-                ? FittedBox(
-                    fit: BoxFit.cover,
-                    child: SizedBox(
-                      width: backgroundController.value.size.width,
-                      height: backgroundController.value.size.height,
-                      child: VideoPlayer(backgroundController),
-                    ),
-                  )
-                : Container(color: Colors.black),
+          const Positioned.fill(
+            child: VideoBackground(
+              videoPath: "assets/videos/background.mp4",
+            ),
           ),
 
           /// DARK GRADIENT
@@ -95,38 +84,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 25),
 
-                /// CREATE REEL BUTTON
+                /// CREATE NEW REEL BUTTON
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(35),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(35),
-                          color: Colors.white.withOpacity(.10),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(.35),
+                  child: GestureDetector(
+                    onTap: openCreateReel,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(35),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(35),
+                            color: Colors.white.withOpacity(.10),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(.35),
+                            ),
                           ),
-                        ),
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.movie_creation_outlined,
-                                color: Colors.white),
-                            SizedBox(width: 10),
-                            Text(
-                              "Create New Reel",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.movie_creation_outlined,
                                 color: Colors.white,
                               ),
-                            ),
-                          ],
+                              SizedBox(width: 10),
+                              Text(
+                                "Create New Reel",
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -165,35 +159,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 15),
 
-                /// SCROLLABLE RECENT PROJECTS
-                SizedBox(
-                  height: 120,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    children: const [
-                      _ProjectCard(
-                        video: "assets/videos/anime.mp4",
-                        title: "Anime Reel",
-                      ),
-                      SizedBox(width: 14),
-                      _ProjectCard(
-                        video: "assets/videos/car.mp4",
-                        title: "Car Reel",
-                      ),
-                      SizedBox(width: 14),
-                      _ProjectCard(
-                        video: "assets/videos/train.mp4",
-                        title: "Train Reel",
-                      ),
-                      SizedBox(width: 14),
-                      _ProjectCard(
-                        video: "assets/videos/dance.mp4",
-                        title: "Dance Reel",
-                      ),
-                    ],
-                  ),
-                ),
+                /// RECENT PROJECTS STRIP
+                RecentProjectsStrip(projects: projects),
               ],
             ),
           ),
@@ -224,106 +191,11 @@ class _HomeTool extends StatelessWidget {
           child: Icon(icon, color: Colors.white, size: 30),
         ),
         const SizedBox(height: 6),
-        Text(label, style: const TextStyle(color: Colors.white)),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white),
+        ),
       ],
-    );
-  }
-}
-
-class _ProjectCard extends StatefulWidget {
-  final String video;
-  final String title;
-
-  const _ProjectCard({
-    required this.video,
-    required this.title,
-  });
-
-  @override
-  State<_ProjectCard> createState() => _ProjectCardState();
-}
-
-class _ProjectCardState extends State<_ProjectCard> {
-  late VideoPlayerController controller;
-  bool playing = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    controller = VideoPlayerController.asset(widget.video)
-      ..setLooping(true)
-      ..initialize().then((_) {
-        if (mounted) setState(() {});
-      });
-  }
-
-  void togglePlay() {
-    if (playing) {
-      controller.pause();
-    } else {
-      controller.play();
-    }
-
-    setState(() {
-      playing = !playing;
-    });
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: togglePlay,
-      child: Container(
-        width: 100,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white54),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Stack(
-            children: [
-              controller.value.isInitialized
-                  ? FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: controller.value.size.width,
-                        height: controller.value.size.height,
-                        child: VideoPlayer(controller),
-                      ),
-                    )
-                  : Container(color: Colors.black),
-              if (!playing)
-                const Center(
-                  child: Icon(
-                    Icons.play_circle_fill,
-                    size: 35,
-                    color: Colors.white,
-                  ),
-                ),
-              Positioned(
-                bottom: 6,
-                left: 8,
-                child: Text(
-                  widget.title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
