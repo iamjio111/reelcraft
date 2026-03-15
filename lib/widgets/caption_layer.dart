@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../controllers/caption_controller.dart';
-import 'caption_animation_engine.dart';
+import '../animations/caption_animation_engine.dart';
 
 class CaptionLayer extends StatelessWidget {
   final AnimationController controller;

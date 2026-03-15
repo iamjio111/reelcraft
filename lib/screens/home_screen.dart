@@ -33,14 +33,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          /// BACKGROUND VIDEO
+          /// VIDEO BACKGROUND
           const Positioned.fill(
             child: VideoBackground(
               videoPath: "assets/videos/background.mp4",
             ),
           ),
 
-          /// DARK GRADIENT
+          /// CINEMATIC GRADIENT OVERLAY
           Positioned.fill(
             child: Container(
               decoration: const BoxDecoration(
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.transparent,
+                    Colors.black26,
                     Colors.transparent,
                     Colors.black54,
                   ],
@@ -60,15 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
           SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 30),
+                const SizedBox(height: 35),
 
-                /// TITLE
+                /// APP TITLE (25% smaller)
                 const Text(
                   "ReelCraft",
                   style: TextStyle(
-                    fontSize: 33,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
+                    letterSpacing: 1.2,
                   ),
                 ),
 
@@ -82,23 +83,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 30),
 
-                /// CREATE NEW REEL BUTTON
+                /// CREATE NEW REEL BUTTON (50% smaller)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: GestureDetector(
                     onTap: openCreateReel,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(35),
+                      borderRadius: BorderRadius.circular(40),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                         child: Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(35),
-                            color: Colors.white.withOpacity(.10),
+                            borderRadius: BorderRadius.circular(40),
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withOpacity(.25),
+                                Colors.white.withOpacity(.08),
+                              ],
+                            ),
                             border: Border.all(
                               color: Colors.white.withOpacity(.35),
                             ),
@@ -109,13 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               Icon(
                                 Icons.movie_creation_outlined,
                                 color: Colors.white,
+                                size: 22,
                               ),
                               SizedBox(width: 10),
                               Text(
                                 "Create New Reel",
                                 style: TextStyle(
                                   fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
                               ),
@@ -127,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 35),
 
                 /// TOOL BUTTONS
                 const Row(
@@ -139,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 35),
 
                 /// RECENT PROJECTS TITLE
                 const Padding(
@@ -149,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       "Recent Projects",
                       style: TextStyle(
-                        fontSize: 19,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -157,9 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 16),
 
-                /// RECENT PROJECTS STRIP
+                /// RECENT PROJECT STRIP
                 RecentProjectsStrip(projects: projects),
               ],
             ),
@@ -180,20 +187,31 @@ class _HomeTool extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 65,
-          height: 65,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: Colors.white.withOpacity(.15),
-            border: Border.all(color: Colors.white30),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                color: Colors.white.withOpacity(.15),
+                border: Border.all(
+                  color: Colors.white.withOpacity(.35),
+                ),
+              ),
+              child: Icon(icon, color: Colors.white, size: 32),
+            ),
           ),
-          child: Icon(icon, color: Colors.white, size: 30),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           label,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+          ),
         ),
       ],
     );

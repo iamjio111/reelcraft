@@ -26,7 +26,8 @@ if (flutterVersionName == null) {
 android {
 
     namespace "com.jio.cinematic_reel_ai"
-    compileSdkVersion 34
+
+    compileSdkVersion 35
     ndkVersion flutter.ndkVersion
 
     defaultConfig {
@@ -36,18 +37,18 @@ android {
         // FFmpeg requires API 24+
         minSdkVersion 24
 
-        targetSdkVersion 34
+        targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = "17"
     }
 
     buildTypes {

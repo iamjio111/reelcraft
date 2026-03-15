@@ -1,264 +1,265 @@
 import 'package:flutter/material.dart';
-import '../models/caption_template.dart';
 
-final List<CaptionTemplate> captionTemplates = [
-  const CaptionTemplate(
-    name: "Default",
-    animation: "fade",
-    style: TextStyle(
-        fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Neon",
-    animation: "pulse",
-    style: TextStyle(
-      fontSize: 28,
-      color: Colors.cyan,
-      shadows: [
-        Shadow(color: Colors.cyanAccent, blurRadius: 20),
-        Shadow(color: Colors.cyanAccent, blurRadius: 40),
-      ],
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Boom",
-    animation: "bounce",
-    style: TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.w900,
-      color: Colors.yellow,
-      shadows: [Shadow(color: Colors.black, blurRadius: 10)],
-    ),
-  ),
-  const CaptionTemplate(
+class AnimationPack {
+  final String name;
+  final List<String> animations;
+
+  const AnimationPack({
+    required this.name,
+    required this.animations,
+  });
+}
+
+int selectedPack = 0;
+String selectedAnimation = "Viral Punch";
+
+const List<AnimationPack> animationPacks = [
+  AnimationPack(
     name: "TikTok",
-    animation: "shake",
-    style: TextStyle(
-      fontSize: 30,
-      fontWeight: FontWeight.w900,
-      color: Colors.white,
-      shadows: [
-        Shadow(color: Colors.pink, offset: Offset(2, 2)),
-        Shadow(color: Colors.cyan, offset: Offset(-2, -2))
-      ],
-    ),
+    animations: [
+      "TikTok Slide",
+      "TikTok Glow",
+      "TikTok Flash",
+      "TikTok Bounce",
+      "TikTok Pop",
+      "TikTok Pulse",
+      "TikTok Zoom",
+      "TikTok Shake",
+      "TikTok Drop",
+      "TikTok Wave",
+    ],
   ),
-  const CaptionTemplate(
-    name: "Glow",
-    animation: "glow",
-    style: TextStyle(
-      fontSize: 28,
-      color: Colors.white,
-      shadows: [Shadow(color: Colors.orange, blurRadius: 25)],
-    ),
+  AnimationPack(
+    name: "Meme",
+    animations: [
+      "Meme Zoom",
+      "Meme Punch",
+      "Meme Shake",
+      "Meme Bounce",
+      "Meme Flash",
+      "Meme Slide",
+      "Meme Spin",
+      "Meme Flip",
+      "Meme Pop",
+      "Meme Stretch",
+    ],
   ),
-  const CaptionTemplate(
+  AnimationPack(
+    name: "Cinematic",
+    animations: [
+      "Cinematic Fade",
+      "Cinematic Rise",
+      "Cinematic Zoom",
+      "Cinematic Glow",
+      "Cinematic Blur",
+      "Cinematic Slide",
+      "Cinematic Focus",
+      "Cinematic Drift",
+      "Cinematic Reveal",
+      "Cinematic Pulse",
+    ],
+  ),
+  AnimationPack(
+    name: "Viral",
+    animations: [
+      "Viral Punch",
+      "Viral Bounce",
+      "Viral Flash",
+      "Viral Zoom",
+      "Viral Pulse",
+      "Viral Slide",
+      "Viral Pop",
+      "Viral Shake",
+      "Viral Wave",
+      "Viral Drop",
+    ],
+  ),
+  AnimationPack(
+    name: "Story",
+    animations: [
+      "Story Fade",
+      "Story Slide",
+      "Story Rise",
+      "Story Glow",
+      "Story Zoom",
+      "Story Reveal",
+      "Story Drift",
+      "Story Bounce",
+      "Story Flash",
+      "Story Pulse",
+    ],
+  ),
+  AnimationPack(
+    name: "Energy",
+    animations: [
+      "Energy Flash",
+      "Energy Pulse",
+      "Energy Burst",
+      "Energy Glow",
+      "Energy Bounce",
+      "Energy Slide",
+      "Energy Zoom",
+      "Energy Wave",
+      "Energy Drop",
+      "Energy Pop",
+    ],
+  ),
+  AnimationPack(
+    name: "Modern",
+    animations: [
+      "Modern Slide",
+      "Modern Fade",
+      "Modern Zoom",
+      "Modern Glow",
+      "Modern Drift",
+      "Modern Pulse",
+      "Modern Bounce",
+      "Modern Flash",
+      "Modern Rise",
+      "Modern Reveal",
+    ],
+  ),
+  AnimationPack(
     name: "Retro",
-    animation: "slideUp",
-    style: TextStyle(
-      fontSize: 30,
-      color: Colors.orange,
-      shadows: [Shadow(color: Colors.brown, offset: Offset(3, 3))],
-    ),
+    animations: [
+      "Retro Flash",
+      "Retro Wave",
+      "Retro Glow",
+      "Retro Pulse",
+      "Retro Bounce",
+      "Retro Slide",
+      "Retro Zoom",
+      "Retro Pop",
+      "Retro Shake",
+      "Retro Spin",
+    ],
   ),
-  const CaptionTemplate(
-    name: "Minimal",
-    animation: "fade",
-    style: TextStyle(fontSize: 24, color: Colors.white70),
+  AnimationPack(
+    name: "Luxury",
+    animations: [
+      "Luxury Fade",
+      "Luxury Glow",
+      "Luxury Slide",
+      "Luxury Pulse",
+      "Luxury Zoom",
+      "Luxury Drift",
+      "Luxury Reveal",
+      "Luxury Rise",
+      "Luxury Flash",
+      "Luxury Shine",
+    ],
   ),
-  const CaptionTemplate(
-    name: "Movie",
-    animation: "cinematic",
-    style: TextStyle(
-      fontSize: 36,
-      letterSpacing: 3,
-      fontWeight: FontWeight.w900,
-      color: Colors.white,
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Elegant",
-    animation: "zoomIn",
-    style: TextStyle(
-      fontSize: 28,
-      fontStyle: FontStyle.italic,
-      color: Colors.white,
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Cyber",
-    animation: "spin",
-    style: TextStyle(fontSize: 28, color: Colors.greenAccent),
-  ),
-  const CaptionTemplate(
-    name: "Laser",
-    animation: "flash",
-    style: TextStyle(fontSize: 28, color: Colors.redAccent),
-  ),
-  const CaptionTemplate(
-    name: "Fire",
-    animation: "bounce",
-    style: TextStyle(
-      fontSize: 30,
-      color: Colors.deepOrange,
-      shadows: [Shadow(color: Colors.red, blurRadius: 15)],
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Ice",
-    animation: "fade",
-    style: TextStyle(
-      fontSize: 28,
-      color: Colors.lightBlueAccent,
-      shadows: [Shadow(color: Colors.blue, blurRadius: 10)],
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Gold",
-    animation: "zoomIn",
-    style: TextStyle(
-        fontSize: 32, color: Colors.amber, fontWeight: FontWeight.bold),
-  ),
-  const CaptionTemplate(
-    name: "Silver",
-    animation: "slideDown",
-    style: TextStyle(fontSize: 30, color: Colors.grey),
-  ),
-  const CaptionTemplate(
-    name: "Magic",
-    animation: "pulse",
-    style: TextStyle(
-      fontSize: 30,
-      color: Colors.purpleAccent,
-      shadows: [Shadow(color: Colors.purple, blurRadius: 20)],
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Spark",
-    animation: "flash",
-    style: TextStyle(fontSize: 28, color: Colors.yellowAccent),
-  ),
-  const CaptionTemplate(
-    name: "Wave",
-    animation: "wave",
-    style: TextStyle(fontSize: 26, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Flash",
-    animation: "blink",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Shock",
-    animation: "shake",
-    style: TextStyle(fontSize: 32, color: Colors.red),
-  ),
-  const CaptionTemplate(
-    name: "Smoke",
-    animation: "fade",
-    style: TextStyle(fontSize: 28, color: Colors.grey),
-  ),
-  const CaptionTemplate(
-    name: "Rainbow",
-    animation: "pulse",
-    style: TextStyle(fontSize: 30, color: Colors.pinkAccent),
-  ),
-  const CaptionTemplate(
-    name: "Hologram",
-    animation: "spin",
-    style: TextStyle(fontSize: 28, color: Colors.cyanAccent),
-  ),
-  const CaptionTemplate(
-    name: "Pulse",
-    animation: "pulse",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Bounce",
-    animation: "bounce",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Zoom",
-    animation: "zoomIn",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Slide",
-    animation: "slideLeft",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Spin",
-    animation: "spin",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Shake",
-    animation: "shake",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Drift",
-    animation: "drift",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Rise",
-    animation: "rise",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Fall",
-    animation: "fall",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Pop",
-    animation: "pop",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Grow",
-    animation: "grow",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Stretch",
-    animation: "stretch",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Tilt",
-    animation: "tilt",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Swing",
-    animation: "swing",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Glitch",
-    animation: "shake",
-    style: TextStyle(
-      fontSize: 28,
-      color: Colors.white,
-      shadows: [
-        Shadow(color: Colors.red, offset: Offset(2, 0)),
-        Shadow(color: Colors.blue, offset: Offset(-2, 0))
-      ],
-    ),
-  ),
-  const CaptionTemplate(
-    name: "Typewriter",
-    animation: "typewriter",
-    style: TextStyle(fontSize: 28, color: Colors.white),
-  ),
-  const CaptionTemplate(
-    name: "Combo",
-    animation: "combo10",
-    style: TextStyle(
-        fontSize: 30, color: Colors.white, fontWeight: FontWeight.bold),
+  AnimationPack(
+    name: "Gaming",
+    animations: [
+      "Gaming Flash",
+      "Gaming Pulse",
+      "Gaming Zoom",
+      "Gaming Shake",
+      "Gaming Bounce",
+      "Gaming Slide",
+      "Gaming Glow",
+      "Gaming Drop",
+      "Gaming Wave",
+      "Gaming Impact",
+    ],
   ),
 ];
+
+/// PACK SELECTOR
+Widget buildAnimationPackSelector(Function(int) onPackSelected) {
+  return SizedBox(
+    height: 40,
+    child: ListView.builder(
+      scrollDirection: Axis.horizontal,
+      itemCount: animationPacks.length,
+      itemBuilder: (context, index) {
+        final pack = animationPacks[index];
+        bool isSelected = index == selectedPack;
+
+        return GestureDetector(
+          onTap: () {
+            selectedPack = index;
+            selectedAnimation = pack.animations.first;
+            onPackSelected(index);
+          },
+          child: Container(
+            margin: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? const Color(0xFFB6FF00)
+                  : const Color(0xFF1C1C22),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              pack.name,
+              style: TextStyle(
+                color: isSelected ? Colors.black : Colors.white70,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// ANIMATION SELECTOR (Glow only when selected)
+Widget buildAnimationSelector(Function(String) onAnimationSelected) {
+  return SizedBox(
+    height: 50,
+    child: ListView.builder(
+      scrollDirection: Axis.horizontal,
+      itemCount: animationPacks[selectedPack].animations.length,
+      itemBuilder: (context, index) {
+        final animation = animationPacks[selectedPack].animations[index];
+        bool isSelected = animation == selectedAnimation;
+
+        return GestureDetector(
+          onTap: () {
+            selectedAnimation = animation;
+            onAnimationSelected(animation);
+          },
+          child: Container(
+            margin: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(20),
+
+              /// BORDER CHANGES BASED ON SELECTION
+              border: Border.all(
+                color:
+                    isSelected ? const Color(0xFFB6FF00) : Colors.grey.shade700,
+                width: 2,
+              ),
+
+              /// GLOW ONLY IF SELECTED
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFFB6FF00).withOpacity(0.7),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : [],
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              animation,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
